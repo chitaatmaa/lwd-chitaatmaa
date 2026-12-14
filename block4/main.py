@@ -8,6 +8,7 @@
 
 from contextlib import asynccontextmanager
 
+from fastapi.responses import JSONResponse
 from fastapi import Depends, FastAPI, HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -24,7 +25,13 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Барбершоп: услуги, категории, мастера", lifespan=lifespan)
+
+class UTF8JSONResponse(JSONResponse):
+    """JSON с явной кодировкой: иначе Windows PowerShell 5.1 показывает кириллицу кракозябрами."""
+    media_type = "application/json; charset=utf-8"
+
+
+app = FastAPI(default_response_class=UTF8JSONResponse, title="Барбершоп: услуги, категории, мастера", lifespan=lifespan)
 
 
 # ---------------------------- Категории ----------------------------
