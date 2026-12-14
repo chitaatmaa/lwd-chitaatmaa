@@ -1,5 +1,7 @@
-// Сетка дней месяца. Прошедшие дни приглушены и не кликаются,
-// дни соседних месяцев — пустые ячейки.
+// Сетка дней месяца.
+// Прошедшие дни и дни соседних месяцев приглушены и не кликаются.
+// isDayFull(date) — необязательная функция: true, если на день нет
+// свободного времени (такой день приглушён, но кликается).
 import {
   WEEKDAYS_SHORT,
   buildCalendarGrid,
@@ -7,17 +9,14 @@ import {
   isSameDate,
 } from "../utils/date";
 
-export default function CalendarGrid({ month, year, today, selectedDay, onDayClick }) {
+export default function CalendarGrid({ month, year, today, selectedDay, isDayFull, onDayClick }) {
   const weeks = buildCalendarGrid(year, month);
 
   return (
     <>
       <div className="calendar__weekdays">
-        {WEEKDAYS_SHORT.map((label, index) => (
-          <span
-            key={label}
-            className={`calendar__weekday ${index >= 5 ? "calendar__weekday--weekend" : ""}`}
-          >
+        {WEEKDAYS_SHORT.map((label) => (
+          <span key={label} className="calendar__weekday">
             {label}
           </span>
         ))}
@@ -29,30 +28,29 @@ export default function CalendarGrid({ month, year, today, selectedDay, onDayCli
             {week.map((cell, cellIndex) => {
               const key = weekIndex * 7 + cellIndex;
 
-              if (cell.otherMonth) {
+              if (cell.otherMonth || !isDateSelectable(cell.day, month, year, today)) {
                 return (
-                  <div key={key} className="calendar__day calendar__day--other-month">
+                  <span key={key} className="day day--muted">
                     {cell.day}
-                  </div>
+                  </span>
                 );
               }
 
               const date = { day: cell.day, month, year };
-              const selectable = isDateSelectable(cell.day, month, year, today);
-
-              let className = "calendar__day";
-              if (!selectable) className += " calendar__day--disabled";
-              if (isSameDate(date, today)) className += " calendar__day--today";
-              if (isSameDate(date, selectedDay)) className += " calendar__day--selected";
+              let className = "day";
+              if (isDayFull && isDayFull(date)) className += " day--full";
+              if (isSameDate(date, today)) className += " day--today";
+              if (isSameDate(date, selectedDay)) className += " day--selected";
 
               return (
-                <div
+                <button
                   key={key}
                   className={className}
-                  onClick={selectable ? () => onDayClick(date) : undefined}
+                  type="button"
+                  onClick={() => onDayClick(date)}
                 >
                   {cell.day}
-                </div>
+                </button>
               );
             })}
           </div>

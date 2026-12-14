@@ -4,7 +4,7 @@ import { MONTHS_NOMINATIVE } from "../utils/date";
 export default function CalendarHeader({ month, year, onPrev, onNext }) {
   return (
     <div className="calendar__header">
-      <h2 className="calendar__month">
+      <h2 className="card__title">
         {MONTHS_NOMINATIVE[month]} {year}
       </h2>
       <div className="calendar__nav">

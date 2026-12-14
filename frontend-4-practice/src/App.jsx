@@ -1,4 +1,4 @@
-// App — страница «Выбор даты и времени» (барбершоп, шаг 3 из 5),
+// App — страница «Выбор даты и времени» (Sadovaya Barbershop, шаг 3 из 5),
 // данные приходят с имитационного сервера.
 //
 // Два запроса, у каждого три состояния (loading, error, data):
@@ -106,20 +106,29 @@ function App() {
 
   function handleNext() {
     // Следующего шага (контакты) в этой практике нет — просто сообщаем о выборе.
-    alert(`Выбрано: ${formatDate(selectedDay, true)}, ${selectedTime}. Следующий шаг — контакты.`);
+    alert(`Выбрано: ${formatDate(selectedDay)} · ${selectedTime}. Следующий шаг — контакты.`);
   }
 
-  // Пока «сегодня» не пришло — заглушка. Шапка и подвал на месте.
+  function handleBack(event) {
+    event.preventDefault();
+    window.history.back();
+  }
+
+  // Пока «сегодня» не пришло — заглушка. Шапка, шаги и подвал на месте.
   if (todayLoading || todayError) {
     return (
       <div className="page">
         <Header />
+        <StepIndicator current={3} />
         <main className="booking">
           {todayLoading ? (
-            <p className="status">Загрузка…</p>
+            <div className="status">
+              <p>Загрузка…</p>
+            </div>
           ) : (
             <div className="status status--error">
-              <p>Не удалось загрузить календарь: {todayError}</p>
+              <p className="status__title">Не удалось загрузить календарь</p>
+              <p>{todayError}</p>
               <button className="button button--secondary" type="button" onClick={retryToday}>
                 Повторить
               </button>
@@ -134,13 +143,18 @@ function App() {
   return (
     <div className="page">
       <Header />
+      <StepIndicator current={3} />
 
       <main className="booking">
-        <h1 className="booking__title">Выберите дату и время</h1>
-        <StepIndicator current={3} />
+        <div className="booking__heading">
+          <a className="booking__back" href="#" onClick={handleBack}>
+            ← Назад
+          </a>
+          <h1 className="booking__title">Выберите дату и время</h1>
+        </div>
 
         <div className="booking__content">
-          <section className="panel calendar">
+          <section className="card calendar">
             <CalendarHeader
               month={currentMonth}
               year={currentYear}
@@ -157,7 +171,6 @@ function App() {
           </section>
 
           <TimeSlots
-            selectedDay={selectedDay}
             slots={slots}
             selectedTime={selectedTime}
             loading={slotsLoading}
@@ -167,12 +180,7 @@ function App() {
           />
         </div>
 
-        <BookingBar
-          selectedDay={selectedDay}
-          selectedTime={selectedTime}
-          onBack={() => window.history.back()}
-          onNext={handleNext}
-        />
+        <BookingBar selectedDay={selectedDay} selectedTime={selectedTime} onNext={handleNext} />
       </main>
 
       <Footer />

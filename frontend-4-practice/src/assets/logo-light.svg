@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#C9A36B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Знак Sadovaya Barbershop: ножницы и опасная бритва в круге -->
+  <circle cx="10" cy="10" r="8.5"/>
+  <!-- бритва -->
+  <path d="M5.5 13.8 L12.6 6.7 L14.4 7.3 L13.8 9.1 L6.7 15.0 Z"/>
+  <!-- ножницы -->
+  <circle cx="6.6" cy="6.4" r="1.4"/>
+  <circle cx="6.6" cy="10.6" r="1.4"/>
+  <path d="M7.8 7.1 L14.1 13.6 M7.8 9.9 L11.2 6.4"/>
+</svg>

@@ -1,31 +1,32 @@
-// Блок со слотами времени на выбранный день.
-// Пока слоты грузятся — заглушка «Загрузка слотов…»,
-// если запрос упал — сообщение об ошибке и кнопка «Повторить».
-import { formatDate } from "../utils/date";
-
-export default function TimeSlots({
-  selectedDay,
-  slots,
-  selectedTime,
-  loading,
-  error,
-  onTimeClick,
-  onRetry,
-}) {
+// Карточка «Доступное время»: слоты выбранного дня с сервера.
+// Пока слоты грузятся — «Загрузка слотов…»,
+// если запрос упал — сообщение об ошибке и кнопка «Повторить»,
+// если свободных слотов нет — «Нет свободного времени».
+export default function TimeSlots({ slots, selectedTime, loading, error, onTimeClick, onRetry }) {
   let content;
   if (loading) {
-    content = <p className="status">Загрузка слотов…</p>;
+    content = (
+      <div className="status">
+        <p>Загрузка слотов…</p>
+      </div>
+    );
   } else if (error) {
     content = (
       <div className="status status--error">
-        <p>Не удалось загрузить слоты: {error}</p>
+        <p className="status__title">Не удалось загрузить время</p>
+        <p>{error}</p>
         <button className="button button--secondary" type="button" onClick={onRetry}>
           Повторить
         </button>
       </div>
     );
-  } else if (slots.length === 0) {
-    content = <p className="status">На этот день свободного времени нет</p>;
+  } else if (!slots.some((slot) => slot.available)) {
+    content = (
+      <div className="status">
+        <p className="status__title">Нет свободного времени</p>
+        <p>На этот день всё занято. Выберите другую дату.</p>
+      </div>
+    );
   } else {
     content = (
       <div className="time-slots__list">
@@ -42,7 +43,7 @@ export default function TimeSlots({
           ) : (
             <button key={slot.time} className="slot slot--busy" type="button" disabled>
               {slot.time}
-              <span className="slot__note">занято</span>
+              <span className="slot__note">Занято</span>
             </button>
           )
         )}
@@ -51,25 +52,9 @@ export default function TimeSlots({
   }
 
   return (
-    <section className="panel time-slots">
-      <h2 className="panel__title">Свободное время</h2>
-      <p className="time-slots__date">
-        {selectedDay ? formatDate(selectedDay) : "Выберите день в календаре"}
-      </p>
-
+    <section className="card time-slots">
+      <h2 className="card__title">Доступное время</h2>
       {content}
-
-      <div className="time-slots__legend">
-        <span className="legend__item">
-          <span className="legend__mark"></span>Свободно
-        </span>
-        <span className="legend__item">
-          <span className="legend__mark legend__mark--busy"></span>Занято
-        </span>
-        <span className="legend__item">
-          <span className="legend__mark legend__mark--selected"></span>Выбрано
-        </span>
-      </div>
     </section>
   );
 }

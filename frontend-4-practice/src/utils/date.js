@@ -17,6 +17,9 @@ export const DAYS_OF_WEEK = [
   "Четверг", "Пятница", "Суббота",
 ];
 
+// Короткие названия для нижней панели: «Пт, 8 января 2027».
+export const DAYS_OF_WEEK_SHORT = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+
 // Короткие подписи для шапки календаря (неделя с понедельника).
 export const WEEKDAYS_SHORT = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
 
@@ -68,11 +71,10 @@ export function isSameDate(date1, date2) {
   return Boolean(date1 && date2) && compareDates(date1, date2) === 0;
 }
 
-// «Четверг, 17 декабря» или с годом — «Четверг, 17 декабря 2026».
-export function formatDate(date, withYear = false) {
-  const weekday = DAYS_OF_WEEK[new Date(date.year, date.month, date.day).getDay()];
-  const text = `${weekday}, ${date.day} ${MONTHS_GENITIVE[date.month]}`;
-  return withYear ? `${text} ${date.year}` : text;
+// «Пт, 8 января 2027».
+export function formatDate(date) {
+  const weekday = DAYS_OF_WEEK_SHORT[new Date(date.year, date.month, date.day).getDay()];
+  return `${weekday}, ${date.day} ${MONTHS_GENITIVE[date.month]} ${date.year}`;
 }
 
 // Соседний месяц: step = -1 (назад) или 1 (вперёд).
