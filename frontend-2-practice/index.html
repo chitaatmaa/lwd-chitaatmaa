@@ -3,12 +3,126 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Выбор даты и времени</title>
+    <title>Выбор даты и времени — Барбершоп</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <div class="page">
-      <!-- Перенесите вашу верстку. Удалите статичные данные. Подключите скрипт -->
+      <!-- Шапка -->
+      <header class="site-header">
+        <a class="site-header__logo" href="#">Барбершоп</a>
+        <nav class="site-nav">
+          <a class="site-nav__link" href="#">Услуги</a>
+          <a class="site-nav__link" href="#">Мастера</a>
+          <a class="site-nav__link" href="#">Отзывы</a>
+          <a class="site-nav__link" href="#">Контакты</a>
+        </nav>
+        <button class="site-header__cta" type="button">Записаться</button>
+      </header>
+
+      <!-- Основная область -->
+      <main class="booking">
+        <h1 class="booking__title">Выберите дату и время</h1>
+
+        <!-- Индикатор шагов: шаг 3 из 5 -->
+        <ol class="steps">
+          <li class="steps__item steps__item--done">
+            <span class="steps__number">1</span>
+            <span class="steps__label">Мастер</span>
+          </li>
+          <li class="steps__item steps__item--done">
+            <span class="steps__number">2</span>
+            <span class="steps__label">Услуга</span>
+          </li>
+          <li class="steps__item steps__item--current">
+            <span class="steps__number">3</span>
+            <span class="steps__label">Дата и время</span>
+          </li>
+          <li class="steps__item">
+            <span class="steps__number">4</span>
+            <span class="steps__label">Контакты</span>
+          </li>
+          <li class="steps__item">
+            <span class="steps__number">5</span>
+            <span class="steps__label">Подтверждение</span>
+          </li>
+        </ol>
+
+        <div class="booking__content">
+          <!-- Календарь -->
+          <section class="panel calendar">
+            <div class="calendar__header">
+              <h2 class="calendar__month" id="calendar-month"></h2>
+              <div class="calendar__nav">
+                <button class="calendar__arrow" id="prev-month" type="button" aria-label="Предыдущий месяц">‹</button>
+                <button class="calendar__arrow" id="next-month" type="button" aria-label="Следующий месяц">›</button>
+              </div>
+            </div>
+
+            <div class="calendar__weekdays">
+              <span class="calendar__weekday">Пн</span>
+              <span class="calendar__weekday">Вт</span>
+              <span class="calendar__weekday">Ср</span>
+              <span class="calendar__weekday">Чт</span>
+              <span class="calendar__weekday">Пт</span>
+              <span class="calendar__weekday calendar__weekday--weekend">Сб</span>
+              <span class="calendar__weekday calendar__weekday--weekend">Вс</span>
+            </div>
+
+            <div class="calendar__grid" id="calendar-grid">
+              <!-- Дни рисует script.js -->
+            </div>
+          </section>
+
+          <!-- Слоты времени -->
+          <section class="panel time-slots">
+            <h2 class="panel__title">Свободное время</h2>
+            <p class="time-slots__date" id="slots-date"></p>
+
+            <div class="time-slots__list" id="time-slots">
+              <!-- Слоты рисует script.js -->
+            </div>
+
+            <div class="time-slots__legend">
+              <span class="legend__item"><span class="legend__mark"></span>Свободно</span>
+              <span class="legend__item"><span class="legend__mark legend__mark--busy"></span>Занято</span>
+              <span class="legend__item"><span class="legend__mark legend__mark--selected"></span>Выбрано</span>
+            </div>
+          </section>
+        </div>
+
+        <!-- Нижняя панель -->
+        <section class="booking-bar">
+          <div class="booking-bar__info">
+            <span class="booking-bar__label">Вы выбрали</span>
+            <span class="booking-bar__value" id="booking-summary"></span>
+          </div>
+          <div class="booking-bar__actions">
+            <button class="button button--secondary" id="back-button" type="button">Назад</button>
+            <button class="button button--primary" id="next-button" type="button" disabled>Далее</button>
+          </div>
+        </section>
+      </main>
+
+      <!-- Подвал -->
+      <footer class="site-footer">
+        <div class="site-footer__brand">
+          <span class="site-footer__logo">Барбершоп</span>
+          <span>© 2026. Все права защищены.</span>
+        </div>
+        <address class="site-footer__contacts">
+          <a class="site-footer__link" href="#">+7 (900) 000-00-00</a>
+          <span>Ежедневно с 10:00 до 18:00</span>
+        </address>
+      </footer>
     </div>
+
+    <script src="script.js"></script>
   </body>
 </html>

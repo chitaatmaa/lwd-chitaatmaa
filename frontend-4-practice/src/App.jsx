@@ -1,57 +1,181 @@
-// App — корневой компонент приложения.
+// App — страница «Выбор даты и времени» (барбершоп, шаг 3 из 5),
+// данные приходят с имитационного сервера.
 //
-// ЗАДАНИЕ
-// --------
-// Перенесите свою страницу выбора даты и времени из нативного JS
-// на React. У вас уже есть:
-//   - готовая вёрстка (HTML);
-//   - готовые стили (CSS);
-//   - рабочий код на нативном JS (валидация дат, рендер календаря,
-//     обработчики кликов, выбор слота).
-//
-// Теперь нужно то же самое сделать в React.
-//
-// ЧТО НУЖНО СДЕЛАТЬ
-// ------------------
-// 1. Разбить страницу на компоненты. Как именно — решайте сами.
-//    Обычно выделяют: шапку, подвал, календарь, сетку слотов,
-//    нижнюю панель.
-//
-// 2. Перенести вёрстку из HTML в JSX. Стили оставить как есть,
-//    просто положить их в тот же проект (например, в src/styles/
-//    или рядом с компонентами).
-//
-// 3. Заменить нативное состояние (переменные + прямые манипуляции
-//    с DOM) на useState. Какие именно данные должны жить в состоянии —
-//    подумайте сами. Скорее всего: текущий месяц, выбранный день,
-//    выбранное время, массив слотов.
-//
-// 4. Рендер календаря и слотов делать через JSX и .map(),
-//    без innerHTML и querySelector.
-//
-// 5. Обработчики кликов — через onClick прямо в JSX,
-//    без addEventListener.
-//
-// 6. Функции для работы с датами, которые вы уже написали
-//    на нативном JS (построение сетки календаря, сравнение дат,
-//    проверка «не раньше сегодня»), можно переиспользовать.
-//    Они чистые — не зависят от React. Создайте файл
-//    src/utils/date.js и перенесите их туда.
-//
-//
-// ПОДСКАЗКА
-// ---------
-// Если что-то не работает или непонятно, как перевести нативный
-// код на React — вернитесь к лекции. Там разбирались все
-// основные приёмы: состояние, пропсы, рендер списков, колбэки.
-//
-// Ниже — пустой каркас. Здесь можно начать писать.
+// Два запроса, у каждого три состояния (loading, error, data):
+//   1. fetchToday() — один раз при открытии страницы.
+//      Пока грузится — «Загрузка…», при ошибке — сообщение.
+//   2. fetchSlots(date) — когда стал известен «сегодня»
+//      и при каждом клике по дню. Пока грузится — «Загрузка слотов…».
+import { useState, useEffect, useRef } from "react";
+import "./styles/booking.css";
+import { fetchToday, fetchSlots } from "./api";
+import Header from "./components/Header";
+import Footer from "./components/Footer";
+import StepIndicator from "./components/StepIndicator";
+import CalendarHeader from "./components/CalendarHeader";
+import CalendarGrid from "./components/CalendarGrid";
+import TimeSlots from "./components/TimeSlots";
+import BookingBar from "./components/BookingBar";
+import { formatDate, isSameDate, shiftMonth } from "./utils/date";
 
 function App() {
+  // «Сегодня» с сервера.
+  const [today, setToday] = useState(null);
+  const [todayLoading, setTodayLoading] = useState(true);
+  const [todayError, setTodayError] = useState(null);
+
+  // Календарь и выбор.
+  const [currentMonth, setCurrentMonth] = useState(null);
+  const [currentYear, setCurrentYear] = useState(null);
+  const [selectedDay, setSelectedDay] = useState(null);
+  const [selectedTime, setSelectedTime] = useState(null);
+
+  // Слоты выбранного дня с сервера.
+  const [slots, setSlots] = useState([]);
+  const [slotsLoading, setSlotsLoading] = useState(false);
+  const [slotsError, setSlotsError] = useState(null);
+
+  // Дата последнего запроса слотов. Если пользователь быстро
+  // кликает по дням, ответы могут прийти не по порядку —
+  // берём только ответ на последний запрос.
+  const lastSlotsRequest = useRef(null);
+
+  // «Сегодня» пришло: открываем календарь на этом месяце,
+  // выбираем сам «сегодня» и запрашиваем его слоты.
+  function handleTodayLoaded(data) {
+    setToday(data);
+    setCurrentMonth(data.month);
+    setCurrentYear(data.year);
+    setSelectedDay(data);
+    setTodayLoading(false);
+    loadSlots(data);
+  }
+
+  function handleTodayError(err) {
+    setTodayError(err.message);
+    setTodayLoading(false);
+  }
+
+  function requestToday() {
+    return fetchToday().then(handleTodayLoaded).catch(handleTodayError);
+  }
+
+  // Кнопка «Повторить» после ошибки.
+  function retryToday() {
+    setTodayLoading(true);
+    setTodayError(null);
+    requestToday();
+  }
+
+  async function loadSlots(date) {
+    lastSlotsRequest.current = date;
+    try {
+      setSlotsLoading(true);
+      setSlotsError(null);
+      setSlots([]);
+      const data = await fetchSlots(date);
+      // Ответ на устаревший запрос — пропускаем.
+      if (!isSameDate(data.date, lastSlotsRequest.current)) return;
+      setSlots(data.slots);
+      setSlotsLoading(false);
+    } catch (err) {
+      if (!isSameDate(date, lastSlotsRequest.current)) return;
+      setSlotsError(err.message);
+      setSlotsLoading(false);
+    }
+  }
+
+  // Один раз при открытии страницы.
+  useEffect(() => {
+    fetchToday().then(handleTodayLoaded).catch(handleTodayError);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function handleDayClick(date) {
+    if (isSameDate(date, selectedDay) && !slotsError) return;
+    setSelectedDay(date);
+    setSelectedTime(null); // время другого дня сбрасываем
+    loadSlots(date);
+  }
+
+  function handleMonthChange(step) {
+    const next = shiftMonth(currentMonth, currentYear, step);
+    setCurrentMonth(next.month);
+    setCurrentYear(next.year);
+  }
+
+  function handleNext() {
+    // Следующего шага (контакты) в этой практике нет — просто сообщаем о выборе.
+    alert(`Выбрано: ${formatDate(selectedDay, true)}, ${selectedTime}. Следующий шаг — контакты.`);
+  }
+
+  // Пока «сегодня» не пришло — заглушка. Шапка и подвал на месте.
+  if (todayLoading || todayError) {
+    return (
+      <div className="page">
+        <Header />
+        <main className="booking">
+          {todayLoading ? (
+            <p className="status">Загрузка…</p>
+          ) : (
+            <div className="status status--error">
+              <p>Не удалось загрузить календарь: {todayError}</p>
+              <button className="button button--secondary" type="button" onClick={retryToday}>
+                Повторить
+              </button>
+            </div>
+          )}
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
   return (
-    <div>
-      {/* Начните отсюда. Например, разметьте .page, добавьте шапку,
-            основную область, подвал. */}
+    <div className="page">
+      <Header />
+
+      <main className="booking">
+        <h1 className="booking__title">Выберите дату и время</h1>
+        <StepIndicator current={3} />
+
+        <div className="booking__content">
+          <section className="panel calendar">
+            <CalendarHeader
+              month={currentMonth}
+              year={currentYear}
+              onPrev={() => handleMonthChange(-1)}
+              onNext={() => handleMonthChange(1)}
+            />
+            <CalendarGrid
+              month={currentMonth}
+              year={currentYear}
+              today={today}
+              selectedDay={selectedDay}
+              onDayClick={handleDayClick}
+            />
+          </section>
+
+          <TimeSlots
+            selectedDay={selectedDay}
+            slots={slots}
+            selectedTime={selectedTime}
+            loading={slotsLoading}
+            error={slotsError}
+            onTimeClick={setSelectedTime}
+            onRetry={() => loadSlots(selectedDay)}
+          />
+        </div>
+
+        <BookingBar
+          selectedDay={selectedDay}
+          selectedTime={selectedTime}
+          onBack={() => window.history.back()}
+          onNext={handleNext}
+        />
+      </main>
+
+      <Footer />
     </div>
   );
 }
